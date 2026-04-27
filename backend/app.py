@@ -67,7 +67,7 @@ async def get_city_heat(lat: float, lon: float, name: str = "Custom Area"):
         boundary_gdf = gpd.GeoDataFrame({"geometry": area_gdf}, crs=projected.crs).to_crs("EPSG:4326")
 
         config = CityLayerConfig(
-            rolling_window_days=45,
+            rolling_window_days=7,
             cell_size_meters=500,
             max_cloud_cover=30.0,
         )

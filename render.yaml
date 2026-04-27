@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: temperature-dashboard-backend
+    runtime: python
+    plan: free
+    buildFilter:
+      paths:
+        - backend/**
+        - src/**
+        - pyproject.toml
+        - render.yaml
+    buildCommand: pip install .
+    startCommand: python backend/app.py
+    healthCheckPath: /api/ping
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: GEE_CREDENTIALS_PATH
+        sync: false
+      - key: GEE_PROJECT_ID
+        sync: false
+      - key: GEE_SERVICE_ACCOUNT
+        sync: false

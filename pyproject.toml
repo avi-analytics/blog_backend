@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "temperature-dashboard"
+version = "0.1.0"
+description = "Static India-first heat map build utilities for Quarto and GitHub Pages."
+readme = "process_guide.md"
+requires-python = ">=3.10"
+dependencies = [
+  "earthengine-api>=0.1.410",
+  "fastapi>=0.115.0",
+  "geopandas>=0.14.4",
+  "pandas>=2.2.2",
+  "requests>=2.32.3",
+  "shapely>=2.0.4",
+  "uvicorn>=0.30.6",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

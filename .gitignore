@@ -1,0 +1,17 @@
+.venv/
+.venv_demo/
+_site/
+.pytest_cache/
+.quarto/
+credentials/*.json
+frontend/
+frontend/heat-stress-watch/index.html
+frontend/heat-stress-watch/.quarto/
+frontend/heat-stress-watch/data/live_cache/
+frontend/heat-stress-watch/data/live_cache_pc/
+docs/
+__pycache__/
+*.pyc
+
+/.quarto/
+pinger/

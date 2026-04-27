@@ -30,6 +30,41 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+def _build_live_city_heat(boundary_gdf):
+    """Retry the live city-detail query with progressively looser scene filters."""
+    retry_configs = (
+        CityLayerConfig(
+            rolling_window_days=7,
+            cell_size_meters=500,
+            max_cloud_cover=30.0,
+        ),
+        CityLayerConfig(
+            rolling_window_days=14,
+            cell_size_meters=500,
+            max_cloud_cover=40.0,
+        ),
+        CityLayerConfig(
+            rolling_window_days=30,
+            cell_size_meters=500,
+            max_cloud_cover=50.0,
+        ),
+        CityLayerConfig(
+            rolling_window_days=60,
+            cell_size_meters=500,
+            max_cloud_cover=70.0,
+        ),
+    )
+
+    last_error = None
+    for config in retry_configs:
+        try:
+            return build_recent_city_detail(boundary_gdf, config)
+        except Exception as exc:
+            last_error = exc
+
+    raise last_error if last_error is not None else RuntimeError("Live city heat build failed.")
+
 @app.on_event("startup")
 async def startup_event():
     try:
@@ -65,14 +100,7 @@ async def get_city_heat(lat: float, lon: float, name: str = "Custom Area"):
         projected = point_gdf.to_crs(point_gdf.estimate_utm_crs())
         area_gdf = projected.buffer(5000)
         boundary_gdf = gpd.GeoDataFrame({"geometry": area_gdf}, crs=projected.crs).to_crs("EPSG:4326")
-
-        config = CityLayerConfig(
-            rolling_window_days=30,
-            cell_size_meters=500,
-            max_cloud_cover=30.0,
-        )
-
-        grid_gdf, metadata = build_recent_city_detail(boundary_gdf, config)
+        grid_gdf, metadata = _build_live_city_heat(boundary_gdf)
         geojson = json.loads(grid_gdf.to_json())
 
         print(f"Success: Found scene from {metadata['scene_date']}")

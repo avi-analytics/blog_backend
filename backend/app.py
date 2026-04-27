@@ -19,6 +19,8 @@ from temperature_dashboard.heat_mapping import initialize_earth_engine, build_re
 from temperature_dashboard.models import CityLayerConfig
 
 app = FastAPI()
+app.state.ee_ready = False
+app.state.ee_error = None
 
 app.add_middleware(
     CORSMiddleware,
@@ -32,17 +34,30 @@ app.add_middleware(
 async def startup_event():
     try:
         initialize_earth_engine()
+        app.state.ee_ready = True
+        app.state.ee_error = None
         print("Earth Engine initialized successfully.")
     except Exception as e:
+        app.state.ee_ready = False
+        app.state.ee_error = str(e)
         print(f"Failed to initialize Earth Engine: {e}")
 
 @app.get("/api/ping")
 async def ping():
-    return {"status": "ok"}
+    return {
+        "status": "ok",
+        "earth_engine_ready": app.state.ee_ready,
+        "earth_engine_error": app.state.ee_error,
+    }
 
 @app.get("/api/city-heat")
 async def get_city_heat(lat: float, lon: float, name: str = "Custom Area"):
     print(f"Request: lat={lat}, lon={lon}, name={name}")
+    if not app.state.ee_ready:
+        raise HTTPException(
+            status_code=503,
+            detail=app.state.ee_error or "Earth Engine is not initialized on the backend.",
+        )
     try:
         # Create a 10 km buffer around the selected point.
         point = Point(lon, lat)

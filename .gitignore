@@ -12,6 +12,6 @@ frontend/heat-stress-watch/data/live_cache_pc/
 docs/
 __pycache__/
 *.pyc
-
+md_files
 /.quarto/
-pinger/
+*.md

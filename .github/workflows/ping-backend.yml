@@ -17,5 +17,5 @@ jobs:
         run: python -m pip install requests
       - name: Ping backend
         env:
-          BACKEND_BASE_URL: ${{ secrets.BACKEND_BASE_URL }}
+          BACKEND_BASE_URL: https://blog-backend-3d2e.onrender.com
         run: python pinger/pinger.py

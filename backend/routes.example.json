@@ -1,0 +1,13 @@
+{
+  "routes": [
+    {
+      "path": "/api/echo",
+      "method": "POST",
+      "module": "backend.route_handlers",
+      "function": "echo_request",
+      "summary": "Echo request payload",
+      "description": "Returns the submitted body plus query and path params.",
+      "tags": ["custom"]
+    }
+  ]
+}
